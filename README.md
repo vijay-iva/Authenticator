@@ -2,6 +2,10 @@
 
 A Windows desktop TOTP (two-factor code) app, built with .NET 9 and WPF.
 
+## Download
+
+Get **`Authenticator-<version>-win-x64.exe`** from the [latest release](https://github.com/vijay-iva/Authenticator/releases/latest). It's one standalone file for Windows 10/11 (x64): nothing to install, and you don't need .NET. The exe isn't code-signed yet, so if SmartScreen warns you, choose **More info → Run anyway**. Each release includes a `SHA256SUMS.txt` you can check the download against.
+
 ## Features
 
 - **Scan screen**: open a site's 2FA setup page so the QR code is visible, then click *Scan screen* (Ctrl+S). The app hides itself, scans every monitor, and fills in the account.

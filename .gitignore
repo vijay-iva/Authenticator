@@ -5,3 +5,4 @@ publish-standalone/
 .vs/
 *.user
 *.authbackup
+release/
