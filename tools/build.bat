@@ -36,7 +36,7 @@ where dotnet >nul 2>&1 || (
 
 if "%SELF_CONTAINED%"=="1" (
     set "OUT=%ROOT%\publish-standalone"
-    set "PUBLISH_ARGS=-r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true"
+    set "PUBLISH_ARGS=-r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none"
 ) else (
     set "OUT=%ROOT%\publish"
     set "PUBLISH_ARGS=--self-contained false"
