@@ -1,0 +1,105 @@
+﻿<Window x:Class="Authenticator.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Authenticator.App"
+        Title="Authenticator" Icon="Assets/app.ico" Width="440" Height="640" MinWidth="360" MinHeight="420"
+        WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="Window_Drop"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Grid Margin="16,12,16,10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Click="Scan_Click" AutomationProperties.Name="Scan screen" Margin="0,0,6,0" Padding="10,5"
+                        ToolTip="Scan a setup QR code visible anywhere on your screen (Ctrl+S)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE722;" Margin="0,0,6,0" />
+                        <TextBlock Text="Scan screen" />
+                    </StackPanel>
+                </Button>
+                <Button Click="Add_Click" AutomationProperties.Name="Add account" Margin="0,0,6,0" Padding="10,5" ToolTip="Add an account manually (Ctrl+N)"
+                        Style="{DynamicResource AccentButtonStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" Margin="0,0,6,0" />
+                        <TextBlock Text="Add" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="MoreButton" Click="More_Click" AutomationProperties.Name="More options" Padding="8,5" ToolTip="More">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE712;" />
+                </Button>
+            </StackPanel>
+            <TextBlock Text="Authenticator" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <!-- Search -->
+        <Grid Grid.Row="1" Margin="0,12,0,8">
+            <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged" Padding="30,6,8,6" />
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" Margin="10,0,0,0" Opacity="0.6" IsHitTestVisible="False" />
+            <TextBlock x:Name="SearchHint" Text="Search (Ctrl+F)" Margin="31,0,0,0" VerticalAlignment="Center"
+                       Opacity="0.5" IsHitTestVisible="False" />
+        </Grid>
+
+        <!-- Accounts -->
+        <ListBox x:Name="AccountList" Grid.Row="2" BorderThickness="0" Background="Transparent"
+                 ContextMenuOpening="AccountList_ContextMenuOpening"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Cursor" Value="Hand" />
+                    <Setter Property="ToolTip" Value="Click to copy" />
+                    <EventSetter Event="PreviewMouseLeftButtonUp" Handler="Item_Click" />
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type local:AccountItem}">
+                    <Grid Margin="4,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Subtitle}" FontSize="12" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="130">
+                            <TextBlock x:Name="CodeText" Text="{Binding DisplayCode}" FontFamily="{StaticResource CodeFont}"
+                                       FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            <DockPanel Margin="0,2,0,0">
+                                <TextBlock x:Name="SecondsText" DockPanel.Dock="Right" FontSize="11" Opacity="0.7" Margin="6,0,0,0"
+                                           Text="{Binding SecondsRemaining, StringFormat={}{0}s}" MinWidth="22" TextAlignment="Right" />
+                                <ProgressBar x:Name="Countdown" Value="{Binding Progress, Mode=OneWay}" Maximum="100"
+                                             Height="3" MinHeight="3" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Grid>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsExpiring}" Value="True">
+                            <Setter TargetName="CodeText" Property="Foreground" Value="{StaticResource ExpiringBrush}" />
+                            <Setter TargetName="Countdown" Property="Foreground" Value="{StaticResource ExpiringBrush}" />
+                            <Setter TargetName="SecondsText" Property="Foreground" Value="{StaticResource ExpiringBrush}" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Empty state -->
+        <StackPanel x:Name="EmptyState" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="300">
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" FontSize="40" HorizontalAlignment="Center" Opacity="0.6" />
+            <TextBlock Text="No accounts yet" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,6" />
+            <TextBlock TextWrapping="Wrap" TextAlignment="Center" Opacity="0.75"
+                       Text="Open the website's 2FA setup page so its QR code is visible, then click Scan screen. You can also drop a QR image here, paste a link, or Add a secret key by hand." />
+        </StackPanel>
+
+        <!-- Status -->
+        <TextBlock x:Name="StatusText" Grid.Row="3" Margin="2,8,0,0" FontSize="12" Opacity="0.8" TextTrimming="CharacterEllipsis" />
+    </Grid>
+</Window>
